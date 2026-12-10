@@ -6,7 +6,7 @@
  * is applied here once rather than at each call site. Absolute URLs (the AI
  * providers) are left untouched.
  */
-const API_PREFIXES = ['/apotex/api', '/bridge']
+const API_PREFIXES = ['/apotex/api', '/bridge', '/api/lms']
 const TOKEN_KEY = 'auth_token'
 const USER_KEY = 'auth_user'
 

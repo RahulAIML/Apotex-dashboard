@@ -9,6 +9,7 @@ import LeaderboardPage from './pages/LeaderboardPage'
 import ActivitiesPage from './pages/ActivitiesPage'
 import OrganizationPage from './pages/OrganizationPage'
 import CoachingPage from './pages/CoachingPage'
+import LearningPage from './pages/LearningPage'
 // RolPlay + Supervisors pages removed — Apotex has no RolPlay data (video_answers = 0)
 import BusinessLinesPage from './pages/BusinessLinesPage'
 import ReportsPage from './pages/ReportsPage'
@@ -51,6 +52,7 @@ function AppRoutes() {
             <Route path="/activities" element={<ActivitiesPage />} />
             <Route path="/organization" element={<OrganizationPage />} />
             <Route path="/coaching" element={<CoachingPage />} />
+            <Route path="/learning" element={<LearningPage />} />
             {/* /rolplay and /supervisors removed — Apotex has no RolPlay module */}
             <Route path="/business-lines" element={<BusinessLinesPage />} />
             <Route path="/reports" element={<ReportsPage />} />

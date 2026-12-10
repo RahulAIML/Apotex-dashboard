@@ -43,6 +43,7 @@ Vite Dev Server (proxy)
 | `/supervisors` | **Teams & Assignments** | PHP Bridge |
 | `/business-lines` | Business Lines | Simulator endpoints |
 | `/reports` | Reports | Simulator + Bridge |
+| `/learning` | **Learning (LearnWorlds)** | `/api/lms` Vercel Function -> LearnWorlds + simulator data |
 | `/settings` | Settings | Static |
 
 ## Setup
@@ -61,6 +62,16 @@ npm run dev
 | `VITE_GEMINI_API_KEY` | Optional | Gemini API key for AI assistant |
 | `VITE_GEMINI_MODEL` | Optional | Default: `gemini-2.0-flash` |
 | `PORT` | Optional | Production port, default `4173` |
+
+## LearnWorlds (Learning page)
+
+Course progress and grades per user, next to simulator and coach results, with a filter by user. The browser calls
+`/api/lms` (`api/lms.js`, a Vercel Function that requires the dashboard login), which holds the credentials and talks to LearnWorlds
+(`server/lms-learnworlds.js`, ported from the RolPlay self-service dashboard's LMS connector). Results are joined by email.
+
+Set in Vercel (Production and Preview), then redeploy: `LMS_API_URL`, `LMS_CLIENT_ID`, `LMS_CLIENT_SECRET`
+(or `LMS_ACCESS_TOKEN`). `LMS_APOTEX_*` names also work. Not set: the page says LearnWorlds is not connected.
+Tests: `npm test`. Local run of the function: `vercel dev` (plain `npm run dev` serves the pages only).
 
 ## Confidential Data Policy
 

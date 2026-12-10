@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, PlayCircle, MessageSquare, Brain, Trophy,
   Activity, Building2, ChevronLeft, ChevronRight,
-  GitBranch, FileText, Settings, X,
+  GitBranch, FileText, Settings, X, GraduationCap,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useAppStore } from '../../store'
@@ -28,6 +28,7 @@ const NAV_GROUPS: { labelKey: string; items: NavItem[] }[] = [
       { to: '/conversational', icon: MessageSquare, key: 'nav_conversational' },
       { to: '/coaching',      icon: Brain,          key: 'nav_coaching' },
       { to: '/leaderboard',   icon: Trophy,         key: 'nav_leaderboard' },
+      { to: '/learning',      icon: GraduationCap,  key: 'nav_learning' },
     ],
   },
   {
