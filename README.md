@@ -73,6 +73,15 @@ Set in Vercel (Production and Preview), then redeploy: `LMS_API_URL`, `LMS_CLIEN
 (or `LMS_ACCESS_TOKEN`). `LMS_APOTEX_*` names also work. Not set: the page says LearnWorlds is not connected.
 Tests: `npm test`. Local run of the function: `vercel dev` (plain `npm run dev` serves the pages only).
 
+## Agent access (MCP, e.g. Grok Bot)
+
+`POST https://<host>/mcp` (JSON-RPC 2.0, stateless) gives an agent read-only access to the Apotex figures the dashboard
+shows (overview, ranking, trend, sessions, members, and LearnWorlds progress when connected). An administrator creates a
+token in **Settings > Agent access**; it starts with `apx_`, is shown once, and only its SHA-256 is stored (table
+`mcp_tokens`, created on first use). Send it as `Authorization: Bearer apx_...`. Limits: 60 calls/min per token; tools
+take only dates/limits/search (an input named `sql`, `client_id` or `tenant` is rejected); no raw-SQL tool. Revoking is
+immediate. Check a deployment: `npm run verify:mcp -- --url https://<host> --token apx_...`.
+
 ## Confidential Data Policy
 
 - No credentials, IPs, or passwords are stored in this repository

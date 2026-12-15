@@ -13,6 +13,10 @@
       "destination": "/api/proxy?__route=bridge&__rest=:path*"
     },
     {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

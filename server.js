@@ -15,6 +15,8 @@ import {
   meHandler,
   requireAuth,
 } from './auth-server.js'
+import { mcpHandler, mcpTokensHandler } from './server/mcp/index.js'
+import lmsHandler from './api/lms.js'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 const DIST = join(__dirname, 'dist')
@@ -88,6 +90,14 @@ app.post('/api/auth/login', rateLimitAuth, loginHandler)
 app.post('/api/auth/signup', rateLimitAuth, signupHandler)
 app.post('/api/auth/logout', logoutHandler)
 app.get('/api/auth/me', meHandler)
+
+// ─── MCP (agent access) ───────────────────────────────────────────────────
+app.options('/mcp', mcpHandler)
+app.all('/mcp', mcpHandler)
+app.options('/api/mcp', mcpHandler)
+app.all('/api/mcp', mcpHandler)
+app.all('/api/admin/mcp-tokens', mcpTokensHandler)
+app.all('/api/lms', lmsHandler)
 
 // ─── Upstream API proxy ───────────────────────────────────────────────────
 // Mirrors the proxy table in vite.config.ts. Vite's proxy only applies to the

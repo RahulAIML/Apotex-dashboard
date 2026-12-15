@@ -2,11 +2,14 @@ import { useAppStore } from '../store'
 import { useTranslation } from '../lib/i18n'
 import { Sun, Moon, Globe } from 'lucide-react'
 import { cn } from '../lib/cn'
+import { useAuth } from '../hooks/useAuth'
+import McpTokensAdmin from '../components/settings/McpTokensAdmin'
 
 export default function SettingsPage() {
   const { language, theme, setLanguage, toggleTheme } = useAppStore()
   const t = useTranslation(language)
   const es = language === 'es'
+  const { user } = useAuth()
 
   return (
     <div className="space-y-6">
@@ -90,6 +93,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {user?.role === 'admin' && <McpTokensAdmin es={es} />}
     </div>
   )
 }
