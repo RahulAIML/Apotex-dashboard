@@ -56,7 +56,7 @@ describe('engine', () => {
     const up = fakeUpstream(); let t = 0; const e = createEngine({ fetchImpl: up.f, now: () => t })
     const d = await e.load()
     expect(d.sims.find((s) => s.ID_Sim === 3).Calificacion).toBe(75)
-    expect(d.members.map((m) => m.mb_email)).toEqual(['ana@apotex.com'])
+    expect(d.members.map((m) => m.mb_email)).toEqual(['ana@apotex.com', 'bruno@apotex.com'])
     const n = up.calls.length; await e.load(); expect(up.calls.length).toBe(n)
     t = 200_000; await e.load(); expect(up.calls.length).toBeGreaterThan(n)
   })
@@ -106,6 +106,46 @@ describe('tools', () => {
     const t = buildMcpTools({ engine: createEngine({ fetchImpl: fakeUpstream().f }) })
     expect(t.declarations.every((d) => d.annotations.readOnlyHint && d.inputSchema.additionalProperties === false)).toBe(true)
     expect(t.names.join()).not.toMatch(/sql|query|delete|write|update/)
+  })
+})
+
+describe('platform coverage tools', () => {
+  it('the platform guide explains the platform, per topic and all, and mentions every tool', async () => {
+    const { tool } = await setup()
+    const all = await tool('get_platform_guide', {})
+    expect(Object.keys(all)).toEqual(expect.arrayContaining(['overview', 'pages', 'data_model', 'metrics', 'organization', 'learning', 'connector']))
+    expect(JSON.stringify(all)).toContain('get_member_profile')
+    expect(Object.keys(await tool('get_platform_guide', { topic: 'metrics' }))).toEqual(['metrics'])
+  })
+  it('distribution, rounds, feedback, organization, business lines', async () => {
+    const { tool } = await setup()
+    const dist = await tool('get_score_distribution', {}); expect(dist).toMatchObject({ scored_sessions: 4, passed: 2, failed: 2 }); expect(dist.bands).toHaveLength(10)
+    expect((await tool('get_round_stats', {})).rows[0]).toMatchObject({ round: 1, rounds_scored: 4 })
+    expect((await tool('get_feedback_highlights', { limit: 1 })).returned).toBe(1)
+    const org = await tool('get_organization', {}); expect(org.counts_by_type).toMatchObject({ admin: 1, supervisor: 1 }); expect(org.rows.find((r) => r.id === 7).members_managed).toBe(2)
+    expect((await tool('get_business_lines', {})).rows.map((r) => r.group).sort()).toEqual(['Cardio', 'Neuro'])
+  })
+  it('member profile joins record, results, assignments; unknown email is a clean error', async () => {
+    const { tool, call } = await setup()
+    const p = await tool('get_member_profile', { email: 'ANA@apotex.com' })
+    expect(p.member.name).toBe('Ana López'); expect(p.simulator.sessions).toBe(2); expect(p.coach.sessions).toBe(1)
+    expect(p.assignments[0]).toMatchObject({ status: 'completed', score: 90 }); expect(p.learnworlds).toEqual({ configured: false })
+    const r = (await call(rpc('tools/call', { name: 'get_member_profile', arguments: { email: 'nobody@apotex.com' } }))).body.result
+    expect(r.isError).toBe(true)
+  })
+  it('bridge-backed tools return data, and say "unavailable" instead of failing when the bridge is down', async () => {
+    const { tool } = await setup()
+    expect((await tool('list_assignments', { status: 'pending' })).rows).toHaveLength(1)
+    expect((await tool('get_completion_rates', {})).rows[0].completion_pct).toBe(50)
+    expect((await tool('get_login_activity', {})).summary).toEqual({ c: 10, u: 4 })
+    expect((await tool('list_tags', {})).tag1[0].name).toBe('Norte')
+    expect((await tool('list_exercises', {})).rows[0].active).toBe(true)
+    const down = buildMcpTools({ engine: createEngine({ fetchImpl: async (u) => (String(u).includes('action=') && !String(u).includes('sim.demorp6') && !String(u).includes('coach_scores') ? new Response('', { status: 500 }) : fakeUpstream().f(u)) }) })
+    expect((await down.run('list_assignments', {})).available).toBe(false)
+  })
+  it('course catalog counts enrolments and grades', async () => {
+    const t = buildMcpTools({ engine: createEngine({ fetchImpl: fakeUpstream().f }), lms: async () => ({ configured: true, courses: [{ id: 'c1', title: 'A' }], users: [{ email: 'a@x', courses: [{ courseId: 'c1', status: 'completed', grade: 80 }, ] }, { email: 'b@x', courses: [{ courseId: 'c1', status: 'in_progress', grade: null }] }] }) })
+    expect((await t.run('get_course_catalog', {})).rows[0]).toMatchObject({ enrolled: 2, completed: 1, avg_grade: 80 })
   })
 })
 

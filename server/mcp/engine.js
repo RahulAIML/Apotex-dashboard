@@ -95,5 +95,28 @@ export function createEngine({ fetchImpl = fetch, now = Date.now } = {}) {
     return data
   }
 
-  return { load, passThreshold: PASS_THRESHOLD }
+  let extraCache = null
+  /** Bridge-only data (assignments, completion, logins, tags, exercise catalogue). A failed source is null, not an error. */
+  async function extras() {
+    if (extraCache && now() - extraCache.at < CACHE_MS) return extraCache.data
+    const [asg, comp, login, tags, acts] = await Promise.allSettled([
+      getJSON('/bridge/?action=list.assignments&limit=500'),
+      getJSON('/bridge/?action=kpi.completion_rate'),
+      getJSON('/bridge/?action=kpi.login_activity'),
+      getJSON('/bridge/?action=list.tags'),
+      getJSON('/bridge/?action=list.activities'),
+    ])
+    const ok = (r, pick) => (r.status === 'fulfilled' && r.value?.ok !== false ? pick(r.value) : null)
+    const data = {
+      assignments: ok(asg, (v) => v.assignments ?? []),
+      completion: ok(comp, (v) => v.completion ?? []),
+      logins: ok(login, (v) => ({ monthly: v.monthly ?? [], summary: v.summary ?? null })),
+      tags: ok(tags, (v) => ({ tag1: v.tag1 ?? [], tag2: v.tag2 ?? [] })),
+      exercises: ok(acts, (v) => v.activities ?? []),
+    }
+    extraCache = { at: now(), data }
+    return data
+  }
+
+  return { load, extras, passThreshold: PASS_THRESHOLD }
 }

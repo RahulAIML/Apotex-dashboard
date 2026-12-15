@@ -56,8 +56,13 @@ export function fakeUpstream() {
     if (u.includes('rol_play_sim_extractor')) return ok(SIMS)
     if (u.includes('sim.demorp6')) return ok({ ok: true, data: [] })
     if (u.includes('kpi.coach_scores')) return ok({ ok: true, scores: { 3: 75 } })
-    if (u.includes('/members')) return ok({ data: [{ mb_email: 'ana@apotex.com', mb_name: 'Ana López' }, { mb_email: 'dev@rolplay.net' }] })
-    if (u.includes('/administrators')) return ok({ data: [{ rpa_profile_type: 'admin' }, { rpa_profile_type: 'supervisor' }] })
+    if (u.includes('/members')) return ok({ data: [{ mb_email: 'ana@apotex.com', mb_fullname: 'Ana López', mb_admin: 7, mb_line: 'Cardio', mb_city: 'CDMX', mb_designation: 'DM' }, { mb_email: 'bruno@apotex.com', mb_fullname: 'Bruno Díaz', mb_admin: 7, mb_line: 'Neuro' }, { mb_email: 'dev@rolplay.net' }] })
+    if (u.includes('/administrators')) return ok({ data: [{ rpa_id: 7, rpa_full_name: 'Sofía Gerente', rpa_email: 's@apotex.com', rpa_profile_type: 'supervisor', rpa_parent: 1 }, { rpa_id: 1, rpa_full_name: 'Admin', rpa_email: 'a@apotex.com', rpa_profile_type: 'admin', rpa_parent: 0 }] })
+    if (u.includes('list.assignments')) return ok({ ok: true, assignments: [{ mb_fullname: 'Ana López', mb_email: 'ana@apotex.com', simv_title: 'APECS', simv_type: 'sim', status: 'completed', score: 90 }, { mb_fullname: 'Bruno Díaz', mb_email: 'bruno@apotex.com', simv_title: 'APECS', simv_type: 'sim', status: 'pending', score: null }] })
+    if (u.includes('kpi.completion_rate')) return ok({ ok: true, completion: [{ activity_name: 'APECS', activity_type: 'sim', assigned: 2, completed: 1, not_started: 1, completion_pct: 50 }] })
+    if (u.includes('kpi.login_activity')) return ok({ ok: true, monthly: [{ month: '2026-11', logins: 10, unique_users: 4, user_type: 'member' }], summary: { c: 10, u: 4 } })
+    if (u.includes('list.tags')) return ok({ ok: true, tag1: [{ id: 1, name: 'Norte', description: '', member_count: 3 }], tag2: [] })
+    if (u.includes('list.activities')) return ok({ ok: true, activities: [{ simv_id: 1, simv_title: 'APECS', simv_desc: 'd', simv_type: 'sim', simv_main_activity: 'x', simv_status: 1, simv_datetime: '2026-01-01', total_sessions: 3, assigned_users: 2 }] })
     return new Response('{}', { status: 500 })
   }
   return { f, calls }
